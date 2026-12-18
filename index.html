@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="xuan" data-tone="humorous">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>浮生岁谱 · 你已活赢了哪些千古诗人</title>
+  <meta name="description" content="中国古代著名诗人词人享年时间轴。输入你的年龄，看看你已经活赢了哪些千古文豪，细品他们叹年华易逝的传世名句。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="js/poets-data.js" defer></script>
+  <script src="js/share-poster.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <!-- 纵向动态模糊 SVG 滤镜（“展卷比岁”疾掠动效） -->
+  <svg class="svg-filters" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="unroll-motion-blur" x="-5%" y="-24%" width="110%" height="148%">
+        <feGaussianBlur id="unroll-blur-fe" in="SourceGraphic" stdDeviation="0 0" />
+      </filter>
+    </defs>
+  </svg>
+  <div id="motion-veil" class="motion-veil" aria-hidden="true"></div>
+
+  <!-- 宣纸 / 古卷氛围背景层 -->
+  <div class="paper-grain" aria-hidden="true"></div>
+  <div class="hero-ink-wash" aria-hidden="true"></div>
+
+  <!-- 顶部极简工具栏 -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand-mark">
+        <span class="brand-seal" aria-hidden="true">岁谱</span>
+        <span class="brand-text">浮生岁谱</span>
+      </div>
+
+      <div class="top-controls">
+        <div class="segmented-control" role="group" aria-label="时间轴排序方式">
+          <button type="button" class="seg-btn is-active" data-sort="age" aria-pressed="true">生命刻度轴</button>
+          <button type="button" class="seg-btn" data-sort="chronology" aria-pressed="false">历史朝代轴</button>
+        </div>
+
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="切换宣纸与暗夜墨金主题">
+          <span class="theme-icon" aria-hidden="true">☀</span>
+          <span class="theme-label">昼 · 宣纸</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- 卷首 Hero 与年龄输入区 -->
+    <section class="hero-section">
+      <div class="hero-ornament" aria-hidden="true">
+        <span>先秦至清 · 五十四家</span>
+      </div>
+
+      <h1 id="site-title" class="site-title" title="浮生岁谱">
+        <span class="title-main">浮生岁谱</span>
+        <span class="title-seal" aria-hidden="true">观岁</span>
+      </h1>
+
+      <p id="hero-subtitle" class="hero-subtitle">
+        展卷观岁 · 看看你已“活赢”了哪些千古诗词大家
+      </p>
+
+      <form id="age-form" class="age-form" novalidate>
+        <div class="age-input-group">
+          <label for="age-input" id="age-input-label" class="sr-only">输入你的当前周岁年龄</label>
+          <input
+            id="age-input"
+            class="age-input"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            max="120"
+            step="1"
+            placeholder="输入芳龄"
+            autocomplete="off"
+          />
+          <span class="age-unit" aria-hidden="true">岁</span>
+        </div>
+
+        <button type="submit" id="age-submit" class="btn-primary">展卷比岁</button>
+        <button type="button" id="age-clear" class="btn-ghost is-hidden">重览全谱</button>
+      </form>
+
+      <p id="age-error" class="age-error" role="alert" aria-live="polite"></p>
+
+      <p class="methodology-note">
+        统一按现代周岁（卒年减生年）公平比对 · 卡片内附注古籍传统虚岁及生卒约年
+      </p>
+    </section>
+
+    <!-- 输入年龄后的动态战报与「当下岁月中继站」 -->
+    <section id="result-overview" class="result-overview is-hidden" aria-live="polite">
+      <!-- 战报主卡 -->
+      <div id="summary-card" class="summary-card"></div>
+
+      <!-- 当下岁月中继站置顶共鸣卡片 -->
+      <div id="waystation-card" class="waystation-card"></div>
+    </section>
+
+    <!-- 时间轴主区域 -->
+    <section id="timeline-section" class="timeline-section" aria-label="古代诗人词人享年时间轴">
+      <div class="timeline-header">
+        <span class="timeline-header-line" aria-hidden="true"></span>
+        <h2 id="timeline-heading" class="timeline-heading">生命刻度轴 · 十六岁至八十八岁</h2>
+        <span class="timeline-header-line" aria-hidden="true"></span>
+        <button type="button" id="toggle-all-cards" class="toggle-all-btn" aria-pressed="false">全部展开</button>
+      </div>
+
+      <div id="timeline-list" class="timeline-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-colophon">《浮生岁谱》· 收录先秦至清代著名诗人词人五十四位</p>
+      <p class="footer-note">
+        注：古籍记载享年多采虚岁，本页为与现代年龄直接对应，统一采用“卒年减生年”之周岁口径；生卒年份学界存疑者均已标注“约”字，卡片内同时保留传统虚岁享年以供参看。
+      </p>
+    </div>
+  </footer>
+
+  <!-- Debug 模式右下角低调古风小角印 -->
+  <button
+    type="button"
+    id="debug-toggle"
+    class="debug-seal-btn"
+    aria-label="打开风格与调试实验台"
+    aria-expanded="false"
+    aria-controls="debug-drawer"
+    title="调试与风格实验台（快捷键 D）"
+  >
+    调
+  </button>
+
+  <!-- Debug 抽屉面板 -->
+  <aside id="debug-drawer" class="debug-drawer is-hidden" aria-label="风格切换与调试面板">
+    <div class="debug-drawer-head">
+      <div>
+        <span class="debug-badge">DEBUG</span>
+        <h3 class="debug-title">风格与岁数实验台</h3>
+      </div>
+      <button type="button" id="debug-close" class="debug-close-btn" aria-label="收起实验台">✕</button>
+    </div>
+
+    <div class="debug-section">
+      <div class="debug-label">文案与卡片气质</div>
+      <div class="debug-options" role="radiogroup" aria-label="文案与卡片气质">
+        <button type="button" class="debug-opt-btn is-active" data-tone-opt="humorous">
+          <span class="opt-name">温情反差</span>
+          <span class="opt-desc">轻幽默 + 小传余韵</span>
+        </button>
+        <button type="button" class="debug-opt-btn" data-tone-opt="classical">
+          <span class="opt-name">古典风雅</span>
+          <span class="opt-desc">文雅留白 · 隐去小传</span>
+        </button>
+        <button type="button" class="debug-opt-btn" data-tone-opt="gamified">
+          <span class="opt-name">闯关战报</span>
+          <span class="opt-desc">段位称号 · 进度与 Lv</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="debug-section">
+      <div class="debug-label">视觉主题</div>
+      <div class="debug-row-2">
+        <button type="button" class="debug-chip is-active" data-theme-opt="xuan">昼 · 宣纸水墨</button>
+        <button type="button" class="debug-chip" data-theme-opt="ink-gold">夜 · 暗夜墨金</button>
+      </div>
+    </div>
+
+    <div class="debug-section">
+      <div class="debug-label">时间轴排序</div>
+      <div class="debug-row-2">
+        <button type="button" class="debug-chip is-active" data-sort-opt="age">生命刻度轴</button>
+        <button type="button" class="debug-chip" data-sort-opt="chronology">历史朝代轴</button>
+      </div>
+    </div>
+
+    <div class="debug-section">
+      <div class="debug-slider-head">
+        <label for="debug-age-slider" class="debug-label">快速预览年龄</label>
+        <span id="debug-age-value" class="debug-age-value">未设定</span>
+      </div>
+      <input id="debug-age-slider" class="debug-slider" type="range" min="12" max="95" value="32" />
+      <div class="debug-slider-actions">
+        <button type="button" id="debug-jump-divider" class="debug-mini-btn">跳转分界碑 ↓</button>
+        <button type="button" id="debug-reset-age" class="debug-mini-btn">清空年龄</button>
+      </div>
+    </div>
+
+    <div class="debug-footer">
+      <button type="button" id="debug-hide-seal" class="debug-hide-btn">隐藏右下角「调」字角印</button>
+      <p class="debug-hint">快捷键 <kbd>D</kbd> 或连点主标题 3 次可随时唤出</p>
+    </div>
+  </aside>
+
+  <!-- SNS 精致分享签弹窗 -->
+  <div id="share-modal" class="share-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div class="share-modal-backdrop" id="share-backdrop"></div>
+    <div class="share-modal-dialog">
+      <div class="share-modal-head">
+        <div>
+          <span class="share-kicker">SNS 藏书票 · 3:4 高清花笺</span>
+          <h3 id="share-modal-title" class="share-modal-title">生成岁谱分享签</h3>
+        </div>
+        <button type="button" id="share-close" class="debug-close-btn" aria-label="关闭分享签弹窗">✕</button>
+      </div>
+
+      <div class="share-theme-bar" role="group" aria-label="选择分享签笺纸风格">
+        <button type="button" class="share-theme-btn is-active" data-poster-theme="xuan">昼 · 宣纸朱砂笺</button>
+        <button type="button" class="share-theme-btn" data-poster-theme="ink-gold">夜 · 暗夜泥金笺</button>
+      </div>
+
+      <div class="share-preview-stage">
+        <canvas id="share-canvas" class="sr-only" width="1080" height="1440" aria-hidden="true"></canvas>
+        <div id="share-loading" class="share-loading">正在研墨制笺…</div>
+        <img id="share-preview-img" class="share-preview-img is-hidden" alt="浮生岁谱分享签高清预览" />
+      </div>
+
+      <div class="share-actions">
+        <button type="button" id="share-download-btn" class="btn-primary share-action-primary">保存高清图片</button>
+        <button type="button" id="share-native-btn" class="btn-ghost share-action-secondary">复制图片</button>
+      </div>
+      <p class="share-tip">适合小红书、微信朋友圈、微博单图分享 · 手机端亦可长按上方图片直接保存</p>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>
